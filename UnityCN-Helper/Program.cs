@@ -1,4 +1,6 @@
-﻿using UnityCN_Helper;
+﻿using UnityAsset.NET;
+using UnityAsset.NET.BundleFiles;
+using UnityCN_Helper;
 using XenoAtom.CommandLine;
 using CompressionType = UnityAsset.NET.CompressionType;
 
@@ -9,10 +11,12 @@ bool decrypt = false;
 string? key = null;
 bool folder = false;
 CompressionType compression = CompressionType.None;
+string? fallBackVersion = null;
+string? signature = null;
 
 var app = new CommandApp("UnityCN-Helper")
 {
-    new CommandUsage(), // 自动生成 Usage 行
+    new CommandUsage(),
     { "i|infile=", "Input file to be processed.", v => inFile = v },
     { "o|outfile=", "Output processed file.", v => outFile = v },
     { "e|encrypt", "Encrypt the asset file.", v => encrypt = v is not null },
@@ -21,11 +25,16 @@ var app = new CommandApp("UnityCN-Helper")
     { "f|folder", "Operate on a folder instead of a file.", v => folder = v is not null },
     { "c|compression=", $"Compression type ({EnumWrapper<CompressionType>.Names}).", 
         (EnumWrapper<CompressionType> v) => compression = v },
+    { "fallback-version=", "Fallback Unity version when bundle stripped it.", v => fallBackVersion = v },
+    { "s|signature=", "Custom UnityCN signature string (overrides default '#$unity3dchina!@').", v => signature = v },
     new HelpOption(),
     new VersionOption(),
     
     (ctx, _) =>
     {
+        if (signature != null) UnityCN.Signature = signature;
+        if (fallBackVersion != null) Setting.DefaultUnityVerion = fallBackVersion;
+        
         if (encrypt == decrypt)
         {
             ctx.Error.WriteLine("Specify exactly one of --encrypt or --decrypt.");

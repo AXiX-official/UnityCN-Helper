@@ -1,7 +1,6 @@
 using UnityAsset.NET.BundleFiles;
 using CompressionType = UnityAsset.NET.CompressionType;
 using UnityAsset.NET.FileSystem;
-using UnityAsset.NET.FileSystem.DirectFileSystem;
 
 namespace UnityCN_Helper;
 
